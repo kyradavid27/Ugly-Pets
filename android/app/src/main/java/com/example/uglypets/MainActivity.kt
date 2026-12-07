@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.android.volley.Request
 import com.android.volley.toolbox.JsonObjectRequest
 import org.json.JSONObject
+import android.content.Intent
 
 class MainActivity : AppCompatActivity() {
 
@@ -71,6 +72,8 @@ class MainActivity : AppCompatActivity() {
                     "Welcome, ${user.getString("username")}!",
                     Toast.LENGTH_SHORT
                 ).show()
+                startActivity(Intent(this, FeedActivity::class.java))
+                finish()
             },
             { error ->
                 val message = try {
