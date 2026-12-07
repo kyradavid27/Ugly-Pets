@@ -21,6 +21,12 @@ class FeedActivity : AppCompatActivity() {
 
         session = SessionManager(this)
         container = findViewById(R.id.petContainer)
+        findViewById<Button>(R.id.addPetButton)
+            .setOnClickListener {
+                startActivity(
+                    Intent(this, AddPetActivity::class.java)
+                )
+            }
 
         findViewById<TextView>(R.id.welcomeText).text =
             "Welcome, ${session.getUsername()}!"
@@ -36,10 +42,12 @@ class FeedActivity : AppCompatActivity() {
                 startActivity(Intent(this, MainActivity::class.java))
                 finish()
             }
-
         loadPets()
     }
-
+    override fun onResume() {
+        super.onResume()
+        loadPets()
+    }
     private fun loadPets() {
 
         val request = object : JsonObjectRequest(
