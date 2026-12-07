@@ -21,6 +21,12 @@ class FeedActivity : AppCompatActivity() {
 
         session = SessionManager(this)
         container = findViewById(R.id.petContainer)
+        findViewById<Button>(R.id.leaderboardButton)
+            .setOnClickListener {
+                startActivity(
+                    Intent(this, LeaderboardActivity::class.java)
+                )
+            }
         findViewById<Button>(R.id.addPetButton)
             .setOnClickListener {
                 startActivity(
