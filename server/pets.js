@@ -171,5 +171,22 @@ router.put('/api/pets/:id/vote', (ctx) => {
     ctx.status = 200;
     ctx.body = formatPet(pet);
 });
+router.get('/api/leaderboard', (ctx) => {
+    const pets = db.prepare(`
+        SELECT pets.*, users.username,
+        (SELECT COUNT(*) FROM votes
+         WHERE votes.pet_id = pets.id) AS vote_count
+        FROM pets
+        JOIN users ON pets.owner_id = users.id
+        ORDER BY vote_count DESC,
+                 pets.created_at ASC,
+                 pets.id ASC
+        LIMIT 10
+    `).all();
+
+    ctx.body = {
+        items: pets.map(formatPet)
+    };
+});
 
 module.exports = router;
