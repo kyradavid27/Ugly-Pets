@@ -123,9 +123,61 @@ class FeedActivity : AppCompatActivity() {
         card.addView(owner)
         card.addView(votes)
 
+        val voteButton = Button(this)
+        voteButton.text = "Vote"
+        voteButton.setBackgroundColor(Color.parseColor("#9333EA"))
+        voteButton.setTextColor(Color.WHITE)
+
+        voteButton.setOnClickListener {
+            voteForPet(pet.getInt("id"))
+        }
+
+        card.addView(voteButton)
+
         val params = LinearLayout.LayoutParams(-1, -2)
         params.setMargins(0, 10, 0, 10)
 
         container.addView(card, params)
+    }
+    private fun voteForPet(petId: Int) {
+
+        val request = object : JsonObjectRequest(
+            Request.Method.PUT,
+            "${ApiClient.BASE_URL}/api/pets/$petId/vote",
+            null,
+            {
+                Toast.makeText(
+                    this,
+                    "Vote submitted!",
+                    Toast.LENGTH_SHORT
+                ).show()
+
+                loadPets()
+            },
+            { error ->
+                val message = try {
+                    JSONObject(
+                        String(error.networkResponse.data)
+                    ).getString("error")
+                } catch (e: Exception) {
+                    "Unable to submit vote."
+                }
+
+                Toast.makeText(
+                    this,
+                    message,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        ) {
+            override fun getHeaders(): Map<String, String> {
+                return mapOf(
+                    "Authorization" to "Bearer ${session.getToken()}"
+                )
+            }
+        }
+
+        request.setShouldCache(false)
+        ApiClient.getQueue(this).add(request)
     }
 }
