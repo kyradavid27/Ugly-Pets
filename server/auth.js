@@ -47,5 +47,39 @@ router.post('/api/auth/register', async (ctx) => {
     ctx.status = 201;
     ctx.body = { token, user };
 });
+router.post('/api/auth/login', async (ctx) => {
+    const { username, password } = ctx.request.body || {};
 
+    if (typeof username !== 'string' ||
+        typeof password !== 'string' ||
+        Buffer.byteLength(password, 'utf8') > 72) {
+        ctx.status = 401;
+        ctx.body = { error: 'Invalid username or password.' };
+        return;
+    }
+
+    const account = db.prepare(
+        'SELECT * FROM users WHERE username = ?'
+    ).get(username);
+
+    if (!account || !(await bcrypt.compare(password, account.password_hash))) {
+        ctx.status = 401;
+        ctx.body = { error: 'Invalid username or password.' };
+        return;
+    }
+
+    const user = {
+        id: account.id,
+        username: account.username
+    };
+
+    const token = jwt.sign(
+        { id: user.id },
+        process.env.JWT_SECRET,
+        { expiresIn: '7d' }
+    );
+
+    ctx.status = 200;
+    ctx.body = { token, user };
+});
 module.exports = router;
