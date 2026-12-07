@@ -4,6 +4,7 @@ const Router = require('@koa/router');
 const bodyParser = require('koa-bodyparser');
 const authRouter = require('./auth');
 const requireAuth = require('./middleware');
+const petsRouter = require('./pets');
 
 const app = new Koa();
 const router = new Router();
@@ -28,6 +29,8 @@ app.use(async (ctx, next) => {
 
 app.use(authRouter.routes());
 app.use(authRouter.allowedMethods());
+app.use(petsRouter.routes());
+app.use(petsRouter.allowedMethods());
 
 router.get('/', (ctx) => {
     ctx.body = { message: 'Ugly Pets API is running' };
