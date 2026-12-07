@@ -29,7 +29,9 @@ function formatPet(pet) {
             username: pet.username
         },
         voteCount: pet.vote_count,
-        createdAt: pet.created_at
+        createdAt: new Date(
+    		pet.created_at.replace(' ', 'T') + 'Z'
+	).toISOString()
     };
 }
 

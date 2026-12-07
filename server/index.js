@@ -1,4 +1,3 @@
-
 const Koa = require('koa');
 const Router = require('@koa/router');
 const bodyParser = require('koa-bodyparser');
@@ -10,6 +9,26 @@ const app = new Koa();
 const router = new Router();
 
 const PORT = 3000;
+
+app.use(async (ctx, next) => {
+    try {
+        await next();
+
+        if (ctx.status >= 400 && !ctx.body) {
+            const status = ctx.status;
+            ctx.body = { error: ctx.message };
+            ctx.status = status;
+        }
+    } catch (error) {
+        const status = error.status || 500;
+        ctx.body = {
+            error: status >= 500
+                ? 'Internal server error.'
+                : error.message
+        };
+        ctx.status = status;
+    }
+});
 
 app.use(bodyParser());
 
@@ -29,6 +48,7 @@ app.use(async (ctx, next) => {
 
 app.use(authRouter.routes());
 app.use(authRouter.allowedMethods());
+
 app.use(petsRouter.routes());
 app.use(petsRouter.allowedMethods());
 
