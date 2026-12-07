@@ -139,5 +139,37 @@ router.get('/uploads/:filename', (ctx) => {
     ctx.type = path.extname(filename);
     ctx.body = fs.createReadStream(filePath);
 });
+router.put('/api/pets/:id/vote', (ctx) => {
+    const petId = Number(ctx.params.id);
+    const userId = ctx.state.user.id;
+
+    const existingPet = db.prepare(
+        'SELECT id FROM pets WHERE id = ?'
+    ).get(petId);
+
+    if (!existingPet) {
+        ctx.status = 404;
+        ctx.body = { error: 'Pet not found.' };
+        return;
+    }
+
+    db.prepare(`
+        INSERT INTO votes (user_id, pet_id)
+        VALUES (?, ?)
+        ON CONFLICT(user_id, pet_id) DO NOTHING
+    `).run(userId, petId);
+
+    const pet = db.prepare(`
+        SELECT pets.*, users.username,
+        (SELECT COUNT(*) FROM votes
+         WHERE votes.pet_id = pets.id) AS vote_count
+        FROM pets
+        JOIN users ON pets.owner_id = users.id
+        WHERE pets.id = ?
+    `).get(petId);
+
+    ctx.status = 200;
+    ctx.body = formatPet(pet);
+});
 
 module.exports = router;
