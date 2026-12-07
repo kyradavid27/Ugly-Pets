@@ -3,6 +3,7 @@ const Koa = require('koa');
 const Router = require('@koa/router');
 const bodyParser = require('koa-bodyparser');
 const authRouter = require('./auth');
+const requireAuth = require('./middleware');
 
 const app = new Koa();
 const router = new Router();
@@ -10,6 +11,20 @@ const router = new Router();
 const PORT = 3000;
 
 app.use(bodyParser());
+
+app.use(async (ctx, next) => {
+    if (
+        (ctx.method === 'POST' &&
+        (ctx.path === '/api/auth/register' ||
+         ctx.path === '/api/auth/login')) ||
+        (ctx.method === 'GET' &&
+         ctx.path.startsWith('/uploads/'))
+    ) {
+        return next();
+    }
+
+    return requireAuth(ctx, next);
+});
 
 app.use(authRouter.routes());
 app.use(authRouter.allowedMethods());
